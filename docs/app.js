@@ -4,7 +4,28 @@
     problem: "rubric_problem_v1",
     theme: "rubric_theme",
     timerSeconds: "rubric_timer_seconds_v1",
+    view: "rubric_view_v1",
+    code: "rubric_python_code_v1",
+    vimEnabled: "rubric_vim_enabled_v1",
+    relativeNumbers: "rubric_rel_numbers_v1",
   };
+
+  const DEFAULT_PYTHON_TEMPLATE = [
+    "from typing import List, Optional",
+    "from collections import defaultdict, deque",
+    "import heapq",
+    "",
+    "",
+    "class Solution:",
+    "    def solve(self) -> None:",
+    "        pass",
+    "",
+    "",
+    'if __name__ == "__main__":',
+    "    sol = Solution()",
+    "    print(sol.solve())",
+    "",
+  ].join("\n");
 
   const dataEl = document.getElementById("rubric-data");
   const rubric = JSON.parse(dataEl.textContent);
@@ -19,6 +40,9 @@
   const resetAllBtn = document.getElementById("reset-all");
   const bannerResetBtn = document.getElementById("banner-reset");
 
+  // View controls
+  const viewButtons = Array.from(document.querySelectorAll("[data-view-target]"));
+
   // Theme controls
   const themeToggleBtn = document.getElementById("theme-toggle");
   const sunIcon = document.getElementById("theme-icon-sun");
@@ -31,9 +55,27 @@
   const timerPlayIcon = document.getElementById("timer-icon-play");
   const timerPauseIcon = document.getElementById("timer-icon-pause");
 
+  // Neovim editor controls
+  const editorTextarea = document.getElementById("python-editor");
+  const vimToggleBtn = document.getElementById("nvim-vim-toggle");
+  const rnuToggleBtn = document.getElementById("nvim-rnu-toggle");
+  const copyBtn = document.getElementById("nvim-copy");
+  const templateBtn = document.getElementById("nvim-template");
+  const clearBtn = document.getElementById("nvim-clear");
+  const saveDotEl = document.getElementById("nvim-save-dot");
+  const modeBadgeEl = document.getElementById("nvim-mode-badge");
+  const nvimMsgEl = document.getElementById("nvim-msg");
+  const cursorPosEl = document.getElementById("nvim-cursor-pos");
+  const scrollPctEl = document.getElementById("nvim-scroll-pct");
+  const nvimHintsEl = document.getElementById("nvim-hints");
+
   let checkedState = loadJson(STORAGE_KEYS.checked, {});
   let timerSeconds = Number(loadRaw(STORAGE_KEYS.timerSeconds, "0")) || 0;
   let timerInterval = null;
+  let vimEnabled = loadRaw(STORAGE_KEYS.vimEnabled, "true") !== "false";
+  let relativeNumbers = loadRaw(STORAGE_KEYS.relativeNumbers, "true") !== "false";
+  let editor = null;
+  let msgTimeout = null;
 
   function loadRaw(key, fallback) {
     try {
@@ -63,6 +105,19 @@
 
   function saveJson(key, value) {
     saveRaw(key, JSON.stringify(value));
+  }
+
+  function setView(viewName) {
+    const valid = ["split", "checklist", "code"];
+    const next = valid.includes(viewName) ? viewName : "split";
+    document.body.setAttribute("data-view", next);
+    saveRaw(STORAGE_KEYS.view, next);
+    for (const btn of viewButtons) {
+      btn.classList.toggle("is-active", btn.dataset.viewTarget === next);
+    }
+    if (editor && next !== "checklist") {
+      requestAnimationFrame(() => editor.refresh());
+    }
   }
 
   function syncThemeIcons() {
@@ -291,7 +346,198 @@
     renderChecklist();
   }
 
-  // Initialize
+  // Neovim Python Editor Setup
+  function flashNvimMessage(text) {
+    nvimMsgEl.textContent = text;
+    if (msgTimeout) {
+      clearTimeout(msgTimeout);
+    }
+    msgTimeout = setTimeout(() => {
+      nvimMsgEl.textContent = "";
+    }, 2400);
+  }
+
+  function updateModeBadge(modeRaw) {
+    if (!vimEnabled) {
+      modeBadgeEl.textContent = "STANDARD";
+      modeBadgeEl.className = "status-mode mode-standard";
+      return;
+    }
+
+    const modeMap = {
+      normal: { label: "NORMAL", cls: "mode-normal" },
+      insert: { label: "INSERT", cls: "mode-insert" },
+      visual: { label: "VISUAL", cls: "mode-visual" },
+      "visual-line": { label: "V-LINE", cls: "mode-visual" },
+      "visual-block": { label: "V-BLOCK", cls: "mode-visual" },
+      replace: { label: "REPLACE", cls: "mode-replace" },
+    };
+
+    const info = modeMap[modeRaw] || modeMap.normal;
+    modeBadgeEl.textContent = info.label;
+    modeBadgeEl.className = `status-mode ${info.cls}`;
+  }
+
+  function updateCursorStatus() {
+    if (!editor) return;
+    const cursor = editor.getCursor();
+    const lineCount = editor.lineCount();
+    cursorPosEl.textContent = `Ln ${cursor.line + 1}, Col ${cursor.ch + 1}`;
+
+    if (lineCount <= 1 || cursor.line === 0) {
+      scrollPctEl.textContent = "Top";
+    } else if (cursor.line === lineCount - 1) {
+      scrollPctEl.textContent = "Bot";
+    } else {
+      const pct = Math.round(((cursor.line + 1) / lineCount) * 100);
+      scrollPctEl.textContent = `${pct}%`;
+    }
+  }
+
+  function refreshLineNumbers() {
+    if (!editor) return;
+    const activeLine = editor.getCursor().line;
+    editor.setOption("lineNumberFormatter", (lineNum) => {
+      if (!relativeNumbers) {
+        return String(lineNum);
+      }
+      const zeroIdx = lineNum - 1;
+      if (zeroIdx === activeLine) {
+        return String(lineNum);
+      }
+      return String(Math.abs(zeroIdx - activeLine));
+    });
+  }
+
+  function syncEditorToggles() {
+    vimToggleBtn.textContent = vimEnabled ? "Vim: ON" : "Vim: OFF";
+    vimToggleBtn.classList.toggle("is-active", vimEnabled);
+    rnuToggleBtn.classList.toggle("is-active", relativeNumbers);
+    if (nvimHintsEl) {
+      nvimHintsEl.innerHTML = vimEnabled
+        ? "<span>Normal: <code>i</code> insert · <code>v</code> visual · <code>/</code> search · <code>gcc</code> comment · <code>:w</code> save · <code>:set rnu</code> rel# · <code>u</code> undo · <code>Ctrl-r</code> redo</span>"
+        : "<span>Standard mode: <code>Tab</code> 4 spaces · <code>Shift-Tab</code> dedent · Auto-saved locally</span>";
+    }
+  }
+
+  function toggleVimMode() {
+    vimEnabled = !vimEnabled;
+    saveRaw(STORAGE_KEYS.vimEnabled, String(vimEnabled));
+    if (editor) {
+      editor.setOption("keyMap", vimEnabled ? "vim" : "default");
+      updateModeBadge(vimEnabled ? "normal" : "standard");
+      editor.focus();
+    }
+    syncEditorToggles();
+    flashNvimMessage(vimEnabled ? "Vim keymap enabled" : "Standard keymap enabled");
+  }
+
+  function setRelativeNumbers(enabled) {
+    relativeNumbers = enabled;
+    saveRaw(STORAGE_KEYS.relativeNumbers, String(relativeNumbers));
+    syncEditorToggles();
+    refreshLineNumbers();
+    flashNvimMessage(relativeNumbers ? "relativenumber on" : "relativenumber off");
+  }
+
+  function initNeovimEditor() {
+    if (typeof window.CodeMirror === "undefined" || !editorTextarea) {
+      return;
+    }
+
+    const savedCode = loadRaw(STORAGE_KEYS.code, DEFAULT_PYTHON_TEMPLATE);
+
+    editor = window.CodeMirror.fromTextArea(editorTextarea, {
+      mode: "python",
+      keyMap: vimEnabled ? "vim" : "default",
+      lineNumbers: true,
+      styleActiveLine: true,
+      matchBrackets: true,
+      autoCloseBrackets: true,
+      indentUnit: 4,
+      tabSize: 4,
+      indentWithTabs: false,
+      smartIndent: true,
+      lineWrapping: false,
+      extraKeys: {
+        Tab: (cm) => {
+          if (cm.somethingSelected()) {
+            cm.indentSelection("add");
+          } else {
+            cm.replaceSelection("    ", "end");
+          }
+        },
+        "Shift-Tab": (cm) => {
+          cm.indentSelection("subtract");
+        },
+      },
+    });
+
+    editor.setValue(savedCode);
+
+    if (window.CodeMirror.Vim) {
+      window.CodeMirror.Vim.defineEx("write", "w", () => {
+        saveRaw(STORAGE_KEYS.code, editor.getValue());
+        saveDotEl.textContent = "saved";
+        flashNvimMessage('"solution.py" written');
+      });
+
+      window.CodeMirror.Vim.defineEx("template", "template", () => {
+        editor.setValue(DEFAULT_PYTHON_TEMPLATE);
+        saveRaw(STORAGE_KEYS.code, editor.getValue());
+        flashNvimMessage("Template loaded");
+      });
+
+      window.CodeMirror.Vim.defineEx("clear", "clear", () => {
+        editor.setValue("");
+        saveRaw(STORAGE_KEYS.code, "");
+        flashNvimMessage("Buffer cleared");
+      });
+
+      window.CodeMirror.Vim.defineEx("set", "set", (_cm, params) => {
+        const arg = (params.args && params.args[0]) || "";
+        if (arg === "rnu" || arg === "relativenumber") {
+          setRelativeNumbers(true);
+        } else if (arg === "nornu" || arg === "norelativenumber") {
+          setRelativeNumbers(false);
+        } else {
+          flashNvimMessage(`Unsupported :set ${arg}`);
+        }
+      });
+    }
+
+    editor.on("change", () => {
+      saveRaw(STORAGE_KEYS.code, editor.getValue());
+      saveDotEl.textContent = "saved";
+      updateCursorStatus();
+    });
+
+    editor.on("cursorActivity", () => {
+      updateCursorStatus();
+      if (relativeNumbers) {
+        refreshLineNumbers();
+      }
+    });
+
+    editor.on("vim-mode-change", (event) => {
+      let mode = event.mode || "normal";
+      if (mode === "visual" && event.subMode) {
+        mode = `visual-${event.subMode}`;
+      }
+      updateModeBadge(mode);
+    });
+
+    syncEditorToggles();
+    refreshLineNumbers();
+    updateCursorStatus();
+    updateModeBadge(vimEnabled ? "normal" : "standard");
+  }
+
+  // Bind UI Events
+  for (const btn of viewButtons) {
+    btn.addEventListener("click", () => setView(btn.dataset.viewTarget));
+  }
+
   problemInput.value = loadRaw(STORAGE_KEYS.problem, "");
   problemInput.addEventListener("input", () => {
     saveRaw(STORAGE_KEYS.problem, problemInput.value);
@@ -303,7 +549,38 @@
   resetAllBtn.addEventListener("click", resetChecklist);
   bannerResetBtn.addEventListener("click", resetChecklist);
 
+  vimToggleBtn.addEventListener("click", toggleVimMode);
+  rnuToggleBtn.addEventListener("click", () => setRelativeNumbers(!relativeNumbers));
+
+  copyBtn.addEventListener("click", async () => {
+    if (!editor) return;
+    try {
+      await navigator.clipboard.writeText(editor.getValue());
+      flashNvimMessage("Copied to clipboard");
+    } catch {
+      flashNvimMessage("Copy failed");
+    }
+  });
+
+  templateBtn.addEventListener("click", () => {
+    if (!editor) return;
+    editor.setValue(DEFAULT_PYTHON_TEMPLATE);
+    saveRaw(STORAGE_KEYS.code, editor.getValue());
+    editor.focus();
+    flashNvimMessage("Template loaded");
+  });
+
+  clearBtn.addEventListener("click", () => {
+    if (!editor) return;
+    editor.setValue("");
+    saveRaw(STORAGE_KEYS.code, "");
+    editor.focus();
+    flashNvimMessage("Buffer cleared");
+  });
+
   syncThemeIcons();
   renderTimer();
   renderChecklist();
+  initNeovimEditor();
+  setView(loadRaw(STORAGE_KEYS.view, "split"));
 })();

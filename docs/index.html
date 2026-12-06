@@ -6,6 +6,8 @@
   <title>Problem-Solving Rubric</title>
   <meta name="description" content="Structured Preparation Checklist for DSA &amp; Coding Practice" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css" />
+  <link rel="stylesheet" href="vendor/codemirror/dialog.min.css" />
   <link rel="stylesheet" href="styles.css" />
   <script>
     (function () {
@@ -17,8 +19,8 @@
     })();
   </script>
 </head>
-<body>
-  <header class="topbar">
+<body data-view="split">
+  <header class="topbar" id="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
@@ -33,6 +35,12 @@
       </div>
 
       <div class="topbar-controls">
+        <div class="view-switcher" role="group" aria-label="Workspace layout">
+          <button type="button" class="view-btn" data-view-target="split">Split</button>
+          <button type="button" class="view-btn" data-view-target="checklist">Checklist</button>
+          <button type="button" class="view-btn" data-view-target="code">Code</button>
+        </div>
+
         <div class="timer-pill" aria-label="Practice Timer">
           <span id="timer-display" class="timer-display">00:00</span>
           <button id="timer-toggle" type="button" class="icon-btn" title="Start / Pause timer" aria-label="Start or pause timer">
@@ -83,40 +91,98 @@
     </div>
   </header>
 
-  <main class="container main-content">
-    <section class="session-bar" aria-label="Current problem">
-      <label class="problem-field">
-        <span class="problem-label">Problem</span>
-        <input
-          id="problem-input"
-          type="text"
-          placeholder="Optional: Problem title or number (e.g., Two Sum / Binary Search)"
-          autocomplete="off"
-        />
-      </label>
-    </section>
+  <main class="container workspace-shell">
+    <div class="workspace-grid">
+      <section class="checklist-pane" aria-label="Problem-Solving Checklist">
+        <div class="session-bar">
+          <label class="problem-field">
+            <span class="problem-label">Problem</span>
+            <input
+              id="problem-input"
+              type="text"
+              placeholder="Optional: Two Sum, Binary Search..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
 
-    <div id="checklist-root" class="phases-list"></div>
+        <div id="checklist-root" class="phases-list"></div>
 
-    <section id="complete-banner" class="complete-banner" hidden>
-      <div class="complete-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      </div>
-      <div class="complete-text">
-        <h2>All rubric checks complete</h2>
-        <p>Solid execution. Reset the checklist whenever you are ready for the next problem.</p>
-      </div>
-      <button id="banner-reset" type="button" class="btn-primary">Next Problem</button>
-    </section>
+        <section id="complete-banner" class="complete-banner" hidden>
+          <div class="complete-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="complete-text">
+            <h2>All rubric checks complete</h2>
+            <p>Solid execution. Reset the checklist whenever you are ready for the next problem.</p>
+          </div>
+          <button id="banner-reset" type="button" class="btn-primary">Next Problem</button>
+        </section>
+      </section>
+
+      <section class="editor-pane" aria-label="Neovim Python Editor">
+        <div class="nvim-window">
+          <div class="nvim-bufferline">
+            <div class="nvim-tabs">
+              <div class="nvim-tab is-active">
+                <span class="py-badge" aria-hidden="true">py</span>
+                <span class="nvim-tab-name">solution.py</span>
+                <span id="nvim-save-dot" class="nvim-save-dot" title="Saved locally">saved</span>
+              </div>
+            </div>
+
+            <div class="nvim-actions">
+              <button id="nvim-vim-toggle" type="button" class="nvim-chip is-active" title="Toggle Neovim Vim keybindings">Vim: ON</button>
+              <button id="nvim-rnu-toggle" type="button" class="nvim-chip is-active" title="Toggle relative line numbers">Rel#</button>
+              <button id="nvim-copy" type="button" class="nvim-chip" title="Copy Python code">Copy</button>
+              <button id="nvim-template" type="button" class="nvim-chip" title="Load Python starter template">Template</button>
+              <button id="nvim-clear" type="button" class="nvim-chip" title="Clear editor buffer">Clear</button>
+            </div>
+          </div>
+
+          <div class="nvim-editor-surface">
+            <textarea id="python-editor" aria-label="Python code editor"></textarea>
+          </div>
+
+          <div class="nvim-statusline" aria-live="polite">
+            <div class="status-left">
+              <span id="nvim-mode-badge" class="status-mode mode-normal">NORMAL</span>
+              <span class="status-file">solution.py</span>
+              <span id="nvim-msg" class="status-msg"></span>
+            </div>
+            <div class="status-right">
+              <span class="status-seg">python</span>
+              <span class="status-seg">utf-8</span>
+              <span class="status-seg">4sp</span>
+              <span id="nvim-cursor-pos" class="status-seg status-pos">Ln 1, Col 1</span>
+              <span id="nvim-scroll-pct" class="status-seg status-pct">Top</span>
+            </div>
+          </div>
+
+          <div id="nvim-hints" class="nvim-hints">
+            <span>Normal: <code>i</code> insert · <code>v</code> visual · <code>/</code> search · <code>gcc</code> comment · <code>:w</code> save · <code>:set rnu</code> rel# · <code>u</code> undo · <code>Ctrl-r</code> redo</span>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="container footer">
-    <p>Progress is saved locally in your browser. Zero tracking, 100% free.</p>
+    <p>Checklist &amp; Python buffer auto-save locally in your browser. Zero tracking, 100% free.</p>
   </footer>
 
   <script id="rubric-data" type="application/json">{"phases": [{"id": "read-understand", "number": "01", "title": "Read & Understand", "timeGuide": "0–5 min", "description": "Lock down the exact problem statement and constraints before thinking about code.", "items": [{"id": "read-twice", "title": "Read the problem statement twice", "detail": "Read every sentence twice from start to finish; catch subtle ordering guarantees, tie-breakers, and constraints."}, {"id": "io-types", "title": "Identify inputs, outputs, and types", "detail": "Confirm parameter types, return format, 0-based vs 1-based indexing, and whether in-place mutation is allowed."}, {"id": "constraints-bounds", "title": "Extract all constraints & bounds", "detail": "Note max N, value ranges (negatives, zeros, duplicates), overflow risks, and whether input can be empty."}, {"id": "restate-problem", "title": "Restate the problem in your own words", "detail": "Summarize the exact goal in one plain sentence to confirm zero ambiguity."}, {"id": "manual-examples", "title": "Walk through examples by hand", "detail": "Trace the given examples manually and verify 1 small custom example by hand."}]}, {"id": "pattern-complexity", "number": "02", "title": "Pattern & Complexity Design", "timeGuide": "5–15 min", "description": "Move systematically from a correct baseline to an optimal, constraint-safe algorithm.", "items": [{"id": "brute-force", "title": "Formulate the brute-force baseline first", "detail": "Identify the simplest correct solution and note its Time & Space complexity."}, {"id": "bottleneck-pattern", "title": "Spot the bottleneck & match the pattern", "detail": "Identify repeated work or wasted scans; map to Two Pointers, Sliding Window, Binary Search, Stack/Queue, Heap, Graph, DP, or Greedy."}, {"id": "justify-invariant", "title": "Justify why the optimal approach works", "detail": "Articulate the core invariant, greedy choice, or DP state transition before writing code."}, {"id": "target-complexity", "title": "Lock in target Time & Space complexity", "detail": "Calculate Big-O Time and Auxiliary Space (including recursion stack) and verify it fits constraints."}]}, {"id": "edge-cases-plan", "number": "03", "title": "Edge Cases & Plan", "timeGuide": "Before Coding", "description": "Catch boundary traps and map out structure before typing a single line.", "items": [{"id": "list-edge-cases", "title": "List critical edge cases upfront", "detail": "Check empty/size-0, size 1, all identical elements, sorted/reverse-sorted, negatives/zeros, overflow, and cycles or disconnected graphs."}, {"id": "outline-plan", "title": "Outline a step-by-step plan", "detail": "Draft 3–5 concise pseudocode steps covering initialization, core loop/recursion, and return state."}, {"id": "verify-bounds", "title": "Check boundary conditions & indexing", "detail": "Verify < vs <=, inclusive vs exclusive intervals, mid calculation, and recursion base cases."}]}, {"id": "clean-coding", "number": "04", "title": "Clean Implementation", "timeGuide": "Coding", "description": "Write clear, modular, bug-resistant code on the first pass.", "items": [{"id": "readable-modular", "title": "Use clear names and modular helpers", "detail": "Prefer descriptive identifiers, shallow nesting, and early returns over tangled conditionals."}, {"id": "guard-inputs", "title": "Guard base and empty cases cleanly", "detail": "Handle trivial/empty inputs explicitly at the top and avoid unintended side effects."}, {"id": "preserve-invariants", "title": "Keep loop & state invariants tight", "detail": "Verify pointer updates, visited-set timing (mark on enqueue for BFS), and overflow-safe math."}]}, {"id": "dry-run-verify", "number": "05", "title": "Dry Run & Verification", "timeGuide": "Before Finishing", "description": "Prove correctness on paper before relying on test execution.", "items": [{"id": "trace-normal", "title": "Dry-run line-by-line on a normal example", "detail": "Step through actual variable states manually from start to return without running the code first."}, {"id": "trace-edge-cases", "title": "Dry-run at least 2–3 edge cases", "detail": "Trace minimum input, boundary case, and a duplicate/tricky case through your written code."}, {"id": "check-termination", "title": "Confirm termination & no off-by-one bugs", "detail": "Verify every loop strictly progresses, recursion always reaches a base case, and indices stay in bounds."}, {"id": "reverify-complexity", "title": "Re-verify actual implemented complexity", "detail": "Check for hidden costs inside loops (string concatenation, array slicing, copying, or repeated sorting)."}]}, {"id": "post-solve-maintenance", "number": "06", "title": "Post-Solve Maintenance", "timeGuide": "After Solving", "description": "Convert every problem into lasting pattern memory.", "items": [{"id": "log-friction", "title": "Note any friction, hint, or missed edge case", "detail": "Identify the exact step where you slowed down or hit a bug so you recognize it next time."}, {"id": "pattern-trigger", "title": "Distill the 1-line pattern trigger", "detail": "Summarize the cue: \"When you see [constraint/signal], reach for [technique].\""}, {"id": "independent-recall", "title": "Confirm clean independent derivation", "detail": "Make sure you can re-derive and write the optimal solution from scratch without hints."}, {"id": "spaced-review", "title": "Schedule spaced review if needed", "detail": "Flag for a quick re-solve in 3–7 days if it was not solved cleanly within your target time."}]}]}</script>
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/python.min.js"></script>
+  <script src="vendor/codemirror/searchcursor.min.js"></script>
+  <script src="vendor/codemirror/dialog.min.js"></script>
+  <script src="vendor/codemirror/matchbrackets.min.js"></script>
+  <script src="vendor/codemirror/closebrackets.min.js"></script>
+  <script src="vendor/codemirror/active-line.min.js"></script>
+  <script src="vendor/codemirror/comment.min.js"></script>
+  <script src="vendor/codemirror/vim.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

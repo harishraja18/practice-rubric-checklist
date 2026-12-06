@@ -6,6 +6,8 @@
   <title>{{SITE_TITLE}}</title>
   <meta name="description" content="{{SITE_SUBTITLE}}" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css" />
+  <link rel="stylesheet" href="vendor/codemirror/dialog.min.css" />
   <link rel="stylesheet" href="styles.css" />
   <script>
     (function () {
@@ -17,8 +19,8 @@
     })();
   </script>
 </head>
-<body>
-  <header class="topbar">
+<body data-view="split">
+  <header class="topbar" id="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
@@ -33,6 +35,12 @@
       </div>
 
       <div class="topbar-controls">
+        <div class="view-switcher" role="group" aria-label="Workspace layout">
+          <button type="button" class="view-btn" data-view-target="split">Split</button>
+          <button type="button" class="view-btn" data-view-target="checklist">Checklist</button>
+          <button type="button" class="view-btn" data-view-target="code">Code</button>
+        </div>
+
         <div class="timer-pill" aria-label="Practice Timer">
           <span id="timer-display" class="timer-display">00:00</span>
           <button id="timer-toggle" type="button" class="icon-btn" title="Start / Pause timer" aria-label="Start or pause timer">
@@ -83,40 +91,98 @@
     </div>
   </header>
 
-  <main class="container main-content">
-    <section class="session-bar" aria-label="Current problem">
-      <label class="problem-field">
-        <span class="problem-label">Problem</span>
-        <input
-          id="problem-input"
-          type="text"
-          placeholder="Optional: Problem title or number (e.g., Two Sum / Binary Search)"
-          autocomplete="off"
-        />
-      </label>
-    </section>
+  <main class="container workspace-shell">
+    <div class="workspace-grid">
+      <section class="checklist-pane" aria-label="Problem-Solving Checklist">
+        <div class="session-bar">
+          <label class="problem-field">
+            <span class="problem-label">Problem</span>
+            <input
+              id="problem-input"
+              type="text"
+              placeholder="Optional: Two Sum, Binary Search..."
+              autocomplete="off"
+            />
+          </label>
+        </div>
 
-    <div id="checklist-root" class="phases-list"></div>
+        <div id="checklist-root" class="phases-list"></div>
 
-    <section id="complete-banner" class="complete-banner" hidden>
-      <div class="complete-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      </div>
-      <div class="complete-text">
-        <h2>All rubric checks complete</h2>
-        <p>Solid execution. Reset the checklist whenever you are ready for the next problem.</p>
-      </div>
-      <button id="banner-reset" type="button" class="btn-primary">Next Problem</button>
-    </section>
+        <section id="complete-banner" class="complete-banner" hidden>
+          <div class="complete-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="complete-text">
+            <h2>All rubric checks complete</h2>
+            <p>Solid execution. Reset the checklist whenever you are ready for the next problem.</p>
+          </div>
+          <button id="banner-reset" type="button" class="btn-primary">Next Problem</button>
+        </section>
+      </section>
+
+      <section class="editor-pane" aria-label="Neovim Python Editor">
+        <div class="nvim-window">
+          <div class="nvim-bufferline">
+            <div class="nvim-tabs">
+              <div class="nvim-tab is-active">
+                <span class="py-badge" aria-hidden="true">py</span>
+                <span class="nvim-tab-name">solution.py</span>
+                <span id="nvim-save-dot" class="nvim-save-dot" title="Saved locally">saved</span>
+              </div>
+            </div>
+
+            <div class="nvim-actions">
+              <button id="nvim-vim-toggle" type="button" class="nvim-chip is-active" title="Toggle Neovim Vim keybindings">Vim: ON</button>
+              <button id="nvim-rnu-toggle" type="button" class="nvim-chip is-active" title="Toggle relative line numbers">Rel#</button>
+              <button id="nvim-copy" type="button" class="nvim-chip" title="Copy Python code">Copy</button>
+              <button id="nvim-template" type="button" class="nvim-chip" title="Load Python starter template">Template</button>
+              <button id="nvim-clear" type="button" class="nvim-chip" title="Clear editor buffer">Clear</button>
+            </div>
+          </div>
+
+          <div class="nvim-editor-surface">
+            <textarea id="python-editor" aria-label="Python code editor"></textarea>
+          </div>
+
+          <div class="nvim-statusline" aria-live="polite">
+            <div class="status-left">
+              <span id="nvim-mode-badge" class="status-mode mode-normal">NORMAL</span>
+              <span class="status-file">solution.py</span>
+              <span id="nvim-msg" class="status-msg"></span>
+            </div>
+            <div class="status-right">
+              <span class="status-seg">python</span>
+              <span class="status-seg">utf-8</span>
+              <span class="status-seg">4sp</span>
+              <span id="nvim-cursor-pos" class="status-seg status-pos">Ln 1, Col 1</span>
+              <span id="nvim-scroll-pct" class="status-seg status-pct">Top</span>
+            </div>
+          </div>
+
+          <div id="nvim-hints" class="nvim-hints">
+            <span>Normal: <code>i</code> insert · <code>v</code> visual · <code>/</code> search · <code>gcc</code> comment · <code>:w</code> save · <code>:set rnu</code> rel# · <code>u</code> undo · <code>Ctrl-r</code> redo</span>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer class="container footer">
-    <p>Progress is saved locally in your browser. Zero tracking, 100% free.</p>
+    <p>Checklist &amp; Python buffer auto-save locally in your browser. Zero tracking, 100% free.</p>
   </footer>
 
   <script id="rubric-data" type="application/json">{{RUBRIC_JSON}}</script>
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/python.min.js"></script>
+  <script src="vendor/codemirror/searchcursor.min.js"></script>
+  <script src="vendor/codemirror/dialog.min.js"></script>
+  <script src="vendor/codemirror/matchbrackets.min.js"></script>
+  <script src="vendor/codemirror/closebrackets.min.js"></script>
+  <script src="vendor/codemirror/active-line.min.js"></script>
+  <script src="vendor/codemirror/comment.min.js"></script>
+  <script src="vendor/codemirror/vim.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

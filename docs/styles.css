@@ -11,8 +11,28 @@
   --accent-soft: rgba(16, 185, 129, 0.12);
   --accent-border: rgba(16, 185, 129, 0.35);
   --shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
-  --topbar-bg: rgba(255, 255, 255, 0.9);
+  --topbar-bg: rgba(255, 255, 255, 0.92);
   --radius: 12px;
+
+  /* Neovim light palette */
+  --nvim-bg: #ffffff;
+  --nvim-chrome: #f3f4f6;
+  --nvim-tab-bg: #ffffff;
+  --nvim-gutter: #f9fafb;
+  --nvim-gutter-text: #9ca3af;
+  --nvim-gutter-active: #111827;
+  --nvim-activeline: rgba(17, 24, 39, 0.035);
+  --nvim-selection: rgba(59, 130, 246, 0.18);
+  --nvim-cursor: #111827;
+  --nvim-status-bg: #e5e7eb;
+  --nvim-status-text: #374151;
+  --nvim-keyword: #7c3aed;
+  --nvim-def: #2563eb;
+  --nvim-string: #059669;
+  --nvim-number: #d97706;
+  --nvim-comment: #9ca3af;
+  --nvim-builtin: #0284c7;
+  --nvim-operator: #4b5563;
 }
 
 [data-theme="dark"] {
@@ -28,7 +48,27 @@
   --accent-soft: rgba(16, 185, 129, 0.14);
   --accent-border: rgba(16, 185, 129, 0.4);
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-  --topbar-bg: rgba(11, 15, 20, 0.88);
+  --topbar-bg: rgba(11, 15, 20, 0.9);
+
+  /* Neovim Tokyo-Night-inspired dark palette */
+  --nvim-bg: #141821;
+  --nvim-chrome: #0f131a;
+  --nvim-tab-bg: #141821;
+  --nvim-gutter: #141821;
+  --nvim-gutter-text: #4b5563;
+  --nvim-gutter-active: #e2e8f0;
+  --nvim-activeline: rgba(148, 163, 184, 0.07);
+  --nvim-selection: rgba(96, 165, 250, 0.24);
+  --nvim-cursor: #f8fafc;
+  --nvim-status-bg: #0f131a;
+  --nvim-status-text: #cbd5e1;
+  --nvim-keyword: #bb9af7;
+  --nvim-def: #7aa2f7;
+  --nvim-string: #9ece6a;
+  --nvim-number: #ff9e64;
+  --nvim-comment: #565f89;
+  --nvim-builtin: #2ac3de;
+  --nvim-operator: #89ddff;
 }
 
 *,
@@ -57,16 +97,26 @@ body {
 
 .container {
   width: 100%;
-  max-width: 820px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 16px;
+  padding: 0 20px;
+}
+
+body[data-view="checklist"] .workspace-shell,
+body[data-view="checklist"] .footer {
+  max-width: 840px;
+}
+
+body[data-view="code"] .workspace-shell,
+body[data-view="code"] .footer {
+  max-width: 1220px;
 }
 
 /* Sticky Topbar */
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
   background: var(--topbar-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -78,8 +128,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
-  padding-bottom: 10px;
+  padding-top: 11px;
+  padding-bottom: 9px;
   flex-wrap: wrap;
 }
 
@@ -103,7 +153,7 @@ body {
 
 .site-title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.2;
@@ -111,7 +161,7 @@ body {
 
 .site-subtitle {
   margin: 2px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   line-height: 1.25;
 }
@@ -120,6 +170,40 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.view-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  gap: 2px;
+}
+
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.view-btn:hover {
+  color: var(--text);
+}
+
+.view-btn.is-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
 }
 
 .timer-pill {
@@ -199,7 +283,7 @@ body {
 
 /* Progress Strip */
 .progress-strip {
-  padding-bottom: 10px;
+  padding-bottom: 9px;
 }
 
 .progress-strip-inner {
@@ -232,14 +316,38 @@ body {
   white-space: nowrap;
 }
 
-/* Main */
-.main-content {
-  padding-top: 18px;
-  padding-bottom: 36px;
+/* Workspace Grid */
+.workspace-shell {
+  padding-top: 16px;
+  padding-bottom: 24px;
 }
 
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+body[data-view="checklist"] .workspace-grid {
+  grid-template-columns: 1fr;
+}
+
+body[data-view="checklist"] .editor-pane {
+  display: none;
+}
+
+body[data-view="code"] .workspace-grid {
+  grid-template-columns: 1fr;
+}
+
+body[data-view="code"] .checklist-pane {
+  display: none;
+}
+
+/* Checklist Pane */
 .session-bar {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .problem-field {
@@ -254,7 +362,7 @@ body {
 }
 
 .problem-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -269,18 +377,17 @@ body {
   background: transparent;
   color: var(--text);
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 
 .problem-field input::placeholder {
   color: var(--text-faint);
 }
 
-/* Phase Cards */
 .phases-list {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .phase-card {
@@ -300,8 +407,8 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px 10px;
+  gap: 10px;
+  padding: 13px 15px 10px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -312,7 +419,7 @@ body {
 }
 
 .phase-num {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--text-muted);
   background: var(--bg);
@@ -331,14 +438,14 @@ body {
 
 .phase-title {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .phase-desc {
   margin: 2px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
@@ -349,8 +456,9 @@ body {
   flex-shrink: 0;
 }
 
-.time-pill {
-  font-size: 0.72rem;
+.time-pill,
+.count-pill {
+  font-size: 0.71rem;
   font-weight: 600;
   color: var(--text-muted);
   background: var(--bg);
@@ -361,15 +469,8 @@ body {
 }
 
 .count-pill {
-  font-size: 0.74rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px 8px;
-  white-space: nowrap;
 }
 
 .phase-card.is-complete .count-pill {
@@ -378,11 +479,10 @@ body {
   border-color: var(--accent-border);
 }
 
-/* Checklist Items */
 .items-list {
   list-style: none;
   margin: 0;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 .item-row {
@@ -396,8 +496,8 @@ body {
 .item-label {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 11px 16px;
+  gap: 11px;
+  padding: 10px 15px;
   cursor: pointer;
   user-select: none;
   transition: background-color 0.12s ease;
@@ -415,9 +515,9 @@ body {
 }
 
 .custom-box {
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
+  width: 19px;
+  height: 19px;
+  margin-top: 2px;
   border-radius: 6px;
   border: 1.75px solid var(--border-strong);
   background: var(--surface);
@@ -425,7 +525,7 @@ body {
   place-items: center;
   flex-shrink: 0;
   color: #ffffff;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .custom-box svg {
@@ -457,14 +557,14 @@ body {
 }
 
 .item-title {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text);
   transition: color 0.15s ease;
 }
 
 .item-detail {
-  font-size: 0.81rem;
+  font-size: 0.79rem;
   color: var(--text-muted);
   transition: color 0.15s ease;
 }
@@ -479,10 +579,9 @@ body {
   color: var(--text-faint);
 }
 
-/* Complete Banner */
 .complete-banner {
-  margin-top: 18px;
-  padding: 16px;
+  margin-top: 16px;
+  padding: 15px;
   border-radius: var(--radius);
   border: 1px solid var(--accent-border);
   background: var(--accent-soft);
@@ -494,8 +593,8 @@ body {
 }
 
 .complete-icon {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 10px;
   background: var(--accent);
   color: #ffffff;
@@ -506,25 +605,321 @@ body {
 
 .complete-text {
   flex: 1;
-  min-width: 200px;
+  min-width: 180px;
 }
 
 .complete-text h2 {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: 0.95rem;
   font-weight: 700;
 }
 
 .complete-text p {
   margin: 2px 0 0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
+/* Neovim Editor Pane */
+.editor-pane {
+  position: sticky;
+  top: 106px;
+}
+
+body[data-view="code"] .editor-pane {
+  position: static;
+}
+
+.nvim-window {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 128px);
+  min-height: 520px;
+  background: var(--nvim-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+body[data-view="code"] .nvim-window {
+  height: calc(100vh - 140px);
+  min-height: 600px;
+}
+
+.nvim-bufferline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--nvim-chrome);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 10px 0 10px;
+  flex-wrap: wrap;
+}
+
+.nvim-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.nvim-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px 8px 0 0;
+  background: var(--nvim-tab-bg);
+  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--nvim-tab-bg);
+  margin-bottom: -1px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.py-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(59, 130, 246, 0.16);
+  color: var(--nvim-def);
+}
+
+.nvim-save-dot {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.nvim-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.nvim-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nvim-chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.nvim-chip.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.nvim-editor-surface {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* CodeMirror Neovim Styling */
+.nvim-editor-surface .CodeMirror {
+  height: 100%;
+  background: var(--nvim-bg);
+  color: var(--text);
+  font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.nvim-editor-surface .CodeMirror-gutters {
+  background: var(--nvim-gutter);
+  border-right: 1px solid var(--border);
+  padding-right: 4px;
+}
+
+.nvim-editor-surface .CodeMirror-linenumber {
+  color: var(--nvim-gutter-text);
+  padding: 0 10px 0 8px;
+  min-width: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nvim-editor-surface .CodeMirror-activeline .CodeMirror-linenumber {
+  color: var(--nvim-gutter-active);
+  font-weight: 700;
+}
+
+.nvim-editor-surface .CodeMirror-activeline-background {
+  background: var(--nvim-activeline);
+}
+
+.nvim-editor-surface .CodeMirror-selected {
+  background: var(--nvim-selection) !important;
+}
+
+.nvim-editor-surface .CodeMirror-cursor {
+  border-left: 2px solid var(--nvim-cursor);
+}
+
+.nvim-editor-surface .cm-fat-cursor .CodeMirror-cursor {
+  width: 0.6em;
+  border-left: none;
+  background: var(--nvim-cursor);
+  opacity: 0.65;
+}
+
+.nvim-editor-surface .cm-animate-fat-cursor {
+  width: 0.6em;
+  background: var(--nvim-cursor);
+  opacity: 0.65;
+}
+
+.nvim-editor-surface .CodeMirror-matchingbracket {
+  color: var(--text) !important;
+  background: var(--accent-soft);
+  outline: 1px solid var(--accent-border);
+  border-radius: 2px;
+}
+
+/* Python Syntax Highlighting */
+.cm-s-default .cm-keyword { color: var(--nvim-keyword); font-weight: 600; }
+.cm-s-default .cm-def { color: var(--nvim-def); }
+.cm-s-default .cm-variable { color: var(--text); }
+.cm-s-default .cm-variable-2 { color: var(--text); }
+.cm-s-default .cm-variable-3 { color: var(--nvim-builtin); }
+.cm-s-default .cm-property { color: var(--nvim-def); }
+.cm-s-default .cm-builtin { color: var(--nvim-builtin); }
+.cm-s-default .cm-string { color: var(--nvim-string); }
+.cm-s-default .cm-string-2 { color: var(--nvim-string); }
+.cm-s-default .cm-number { color: var(--nvim-number); }
+.cm-s-default .cm-comment { color: var(--nvim-comment); font-style: italic; }
+.cm-s-default .cm-operator { color: var(--nvim-operator); }
+.cm-s-default .cm-meta { color: var(--nvim-number); }
+
+/* CodeMirror Vim Dialog (:command / /search) */
+.nvim-editor-surface .CodeMirror-dialog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  z-index: 15;
+  background: var(--nvim-chrome);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  padding: 6px 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+}
+
+.nvim-editor-surface .CodeMirror-dialog input {
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  width: 82%;
+}
+
+/* Lualine-style Statusline */
+.nvim-statusline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--nvim-status-bg);
+  color: var(--nvim-status-text);
+  border-top: 1px solid var(--border);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.74rem;
+  line-height: 1;
+  overflow: hidden;
+}
+
+.status-left,
+.status-right {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.status-mode {
+  padding: 7px 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0b0f14;
+  flex-shrink: 0;
+}
+
+.status-mode.mode-normal { background: #7aa2f7; }
+.status-mode.mode-insert { background: #10b981; }
+.status-mode.mode-visual { background: #bb9af7; }
+.status-mode.mode-replace { background: #f7768e; }
+.status-mode.mode-standard { background: #94a3b8; }
+
+.status-file {
+  padding: 0 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-msg {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-seg {
+  padding: 0 9px;
+  border-left: 1px solid var(--border);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status-pos,
+.status-pct {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nvim-hints {
+  background: var(--nvim-chrome);
+  border-top: 1px solid var(--border);
+  padding: 5px 12px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.nvim-hints code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+
 .footer {
-  padding-bottom: 28px;
+  padding-bottom: 24px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-faint);
 }
 
@@ -532,14 +927,29 @@ body {
   margin: 0;
 }
 
-@media (max-width: 600px) {
+@media (max-width: 1024px) {
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-pane {
+    position: static;
+  }
+
+  .nvim-window {
+    height: 540px;
+    min-height: 440px;
+  }
+}
+
+@media (max-width: 640px) {
   .topbar-inner {
     align-items: flex-start;
   }
 
   .topbar-controls {
     width: 100%;
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 
   .phase-header {
@@ -549,5 +959,11 @@ body {
 
   .phase-meta {
     padding-left: 36px;
+  }
+
+  .status-right .status-seg:nth-child(1),
+  .status-right .status-seg:nth-child(2),
+  .status-right .status-seg:nth-child(3) {
+    display: none;
   }
 }

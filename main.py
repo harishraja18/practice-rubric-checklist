@@ -16,7 +16,7 @@ RUBRIC_PATH = ROOT_DIR / "rubric.json"
 
 
 def build_site() -> Path:
-    """Build the static checklist site into OUTPUT_DIR using .env configuration."""
+    """Build the static checklist and editor site into OUTPUT_DIR using .env configuration."""
     load_dotenv(ROOT_DIR / ".env")
 
     site_title = os.getenv("SITE_TITLE", "Problem-Solving Rubric")
@@ -40,6 +40,14 @@ def build_site() -> Path:
     (output_dir / "index.html").write_text(rendered_html, encoding="utf-8")
     shutil.copy2(TEMPLATE_DIR / "styles.css", output_dir / "styles.css")
     shutil.copy2(TEMPLATE_DIR / "app.js", output_dir / "app.js")
+
+    vendor_src = TEMPLATE_DIR / "vendor"
+    vendor_dst = output_dir / "vendor"
+    if vendor_src.exists():
+        if vendor_dst.exists():
+            shutil.rmtree(vendor_dst)
+        shutil.copytree(vendor_src, vendor_dst)
+
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     return output_dir
