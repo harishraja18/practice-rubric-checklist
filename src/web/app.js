@@ -1,6 +1,6 @@
 (function () {
   const STORAGE_KEYS = {
-    checked: "rubric_checked_v1",
+    manualOverrides: "rubric_manual_overrides_v2",
     problem: "rubric_problem_v1",
     theme: "rubric_theme",
     timerSeconds: "rubric_timer_seconds_v1",
@@ -10,7 +10,58 @@
     relativeNumbers: "rubric_rel_numbers_v1",
   };
 
+  const PREVIOUS_DEFAULT_TEMPLATE = [
+    "from typing import List, Optional",
+    "from collections import defaultdict, deque",
+    "import heapq",
+    "",
+    "",
+    "class Solution:",
+    "    def solve(self) -> None:",
+    "        pass",
+    "",
+    "",
+    'if __name__ == "__main__":',
+    "    sol = Solution()",
+    "    print(sol.solve())",
+    "",
+  ].join("\n");
+
   const DEFAULT_PYTHON_TEMPLATE = [
+    '"""',
+    "Problem: ",
+    "Read Twice: [ ]",
+    "",
+    "[1. Understand]",
+    "I/O: ",
+    "Constraints: ",
+    "Restate: ",
+    "Examples: ",
+    "",
+    "[2. Pattern & Complexity]",
+    "Brute Force: ",
+    "Pattern: ",
+    "Invariant: ",
+    "Time / Space: ",
+    "",
+    "[3. Edge Cases & Plan]",
+    "Edge Cases: ",
+    "Plan: ",
+    "Bounds: ",
+    "",
+    "[5. Dry Run & Verify]",
+    "Trace Normal: ",
+    "Trace Edge: ",
+    "Termination OK: [ ]",
+    "Final Big-O: ",
+    "",
+    "[6. Post-Solve Review]",
+    "Friction: ",
+    "Takeaway: ",
+    "Clean Recall: [ ]",
+    "Review: ",
+    '"""',
+    "",
     "from typing import List, Optional",
     "from collections import defaultdict, deque",
     "import heapq",
@@ -69,13 +120,28 @@
   const scrollPctEl = document.getElementById("nvim-scroll-pct");
   const nvimHintsEl = document.getElementById("nvim-hints");
 
-  let checkedState = loadJson(STORAGE_KEYS.checked, {});
+  let manualOverrides = loadJson(STORAGE_KEYS.manualOverrides, {});
+  let autoChecked = {};
   let timerSeconds = Number(loadRaw(STORAGE_KEYS.timerSeconds, "0")) || 0;
   let timerInterval = null;
   let vimEnabled = loadRaw(STORAGE_KEYS.vimEnabled, "true") !== "false";
   let relativeNumbers = loadRaw(STORAGE_KEYS.relativeNumbers, "true") !== "false";
   let editor = null;
   let msgTimeout = null;
+
+  const DOCSTRING_LABELS = collectDocstringLabels();
+
+  function collectDocstringLabels() {
+    const labels = ["Problem:"];
+    for (const phase of phases) {
+      for (const item of phase.items) {
+        if (item.sync && item.sync.label) {
+          labels.push(item.sync.label);
+        }
+      }
+    }
+    return labels;
+  }
 
   function loadRaw(key, fallback) {
     try {
@@ -172,14 +238,150 @@
     renderTimer();
   }
 
+  // Docstring + Python code parser for automatic rubric syncing
+  function parseDocstringAndCode(sourceText) {
+    const text = sourceText || "";
+    const docMatch = text.match(/^\s*(?:"""([\s\S]*?)"""|'''([\s\S]*?)''')/);
+    const docstring = docMatch ? (docMatch[1] ?? docMatch[2] ?? "") : "";
+    const codeBody = docMatch ? text.slice(docMatch[0].length) : text;
+
+    const fields = {};
+    const labelMap = new Map(DOCSTRING_LABELS.map((l) => [l.toLowerCase(), l]));
+    let activeLabel = null;
+
+    for (const rawLine of docstring.split(/\r?\n/)) {
+      const trimmed = rawLine.trim();
+      if (/^\[[^\]]+\]$/.test(trimmed)) {
+        activeLabel = null;
+        continue;
+      }
+
+      const colonIdx = trimmed.indexOf(":");
+      let matchedLabel = null;
+      if (colonIdx !== -1) {
+        const candidate = trimmed.slice(0, colonIdx + 1).toLowerCase();
+        if (labelMap.has(candidate)) {
+          matchedLabel = labelMap.get(candidate);
+        }
+      }
+
+      if (matchedLabel) {
+        activeLabel = matchedLabel;
+        const remainder = trimmed.slice(colonIdx + 1).trim();
+        fields[activeLabel] = remainder ? [remainder] : [];
+      } else if (activeLabel && trimmed) {
+        fields[activeLabel].push(trimmed);
+      }
+    }
+
+    const joinedFields = {};
+    for (const [k, lines] of Object.entries(fields)) {
+      joinedFields[k] = lines.join(" ").trim();
+    }
+
+    const codeRules = analyzePythonCode(codeBody);
+    return { fields: joinedFields, codeRules };
+  }
+
+  function analyzePythonCode(codeBody) {
+    const lines = codeBody
+      .split(/\r?\n/)
+      .map((l) => l.replace(/#.*$/, "").trim())
+      .filter((l) => l.length > 0);
+
+    // Exclude untouched boilerplate lines
+    const boilerplate = new Set([
+      "from typing import List, Optional",
+      "from collections import defaultdict, deque",
+      "import heapq",
+      "class Solution:",
+      "def solve(self) -> None:",
+      "pass",
+      'if __name__ == "__main__":',
+      "if __name__ == '__main__':",
+      "sol = Solution()",
+      "print(sol.solve())",
+    ]);
+
+    const meaningful = lines.filter((l) => !boilerplate.has(l) && l !== "...");
+    const hasCustomMethod = lines.some(
+      (l) => l.startsWith("def ") && l !== "def solve(self) -> None:"
+    );
+    const hasImplementation = meaningful.length > 0 || hasCustomMethod;
+    const hasGuard = meaningful.some(
+      (l) => /^if\b/.test(l) || /^elif\b/.test(l)
+    );
+    const hasLogicFlow =
+      meaningful.some((l) => /^return\b/.test(l)) &&
+      meaningful.some(
+        (l) => /^(for|while|if)\b/.test(l) || meaningful.length >= 2
+      );
+
+    return { hasImplementation, hasGuard, hasLogicFlow };
+  }
+
+  function isFieldFilled(val) {
+    if (!val) return false;
+    const cleaned = val
+      .replace(/\[\s*\]/g, "")
+      .replace(/^[-*.\s]+$/g, "")
+      .trim();
+    return cleaned.length > 0;
+  }
+
+  function isCheckboxChecked(val) {
+    if (!val) return false;
+    return /\[\s*[xX✓]\s*\]|\b(yes|done|true)\b/i.test(val);
+  }
+
+  function syncFromEditor(sourceText) {
+    const { fields, codeRules } = parseDocstringAndCode(sourceText);
+    const nextAuto = {};
+
+    for (const phase of phases) {
+      for (const item of phase.items) {
+        const rule = item.sync;
+        if (!rule) continue;
+
+        let matched = false;
+        if (rule.type === "field") {
+          matched = isFieldFilled(fields[rule.label]);
+        } else if (rule.type === "checkbox") {
+          matched = isCheckboxChecked(fields[rule.label]);
+        } else if (rule.type === "code") {
+          matched = Boolean(codeRules[rule.rule]);
+        }
+
+        if (matched) {
+          nextAuto[item.id] = true;
+        }
+      }
+    }
+
+    autoChecked = nextAuto;
+
+    const docProblem = fields["Problem:"];
+    if (docProblem !== undefined && document.activeElement !== problemInput) {
+      problemInput.value = docProblem;
+      saveRaw(STORAGE_KEYS.problem, docProblem);
+    }
+
+    syncChecklistDOM();
+  }
+
+  function isItemChecked(itemId) {
+    if (Object.prototype.hasOwnProperty.call(manualOverrides, itemId)) {
+      return Boolean(manualOverrides[itemId]);
+    }
+    return Boolean(autoChecked[itemId]);
+  }
+
   function createCheckSvg() {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("width", "13");
-    svg.setAttribute("height", "13");
     svg.setAttribute("viewBox", "0 0 24 24");
     svg.setAttribute("fill", "none");
     svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "3");
+    svg.setAttribute("stroke-width", "3.2");
     svg.setAttribute("stroke-linecap", "round");
     svg.setAttribute("stroke-linejoin", "round");
 
@@ -187,6 +389,13 @@
     polyline.setAttribute("points", "20 6 9 17 4 12");
     svg.appendChild(polyline);
     return svg;
+  }
+
+  function getBadgeLabel(item) {
+    if (!item.sync) return "";
+    if (item.sync.label) return item.sync.label.replace(/:$/, "");
+    if (item.sync.type === "code") return "code";
+    return "";
   }
 
   function renderChecklist() {
@@ -207,19 +416,12 @@
       numBadge.className = "phase-num";
       numBadge.textContent = phase.number;
 
-      const textWrap = document.createElement("div");
       const title = document.createElement("h2");
       title.className = "phase-title";
       title.textContent = phase.title;
 
-      const desc = document.createElement("p");
-      desc.className = "phase-desc";
-      desc.textContent = phase.description;
-
-      textWrap.appendChild(title);
-      textWrap.appendChild(desc);
       titleGroup.appendChild(numBadge);
-      titleGroup.appendChild(textWrap);
+      titleGroup.appendChild(title);
 
       const meta = document.createElement("div");
       meta.className = "phase-meta";
@@ -246,18 +448,15 @@
       for (const item of phase.items) {
         const li = document.createElement("li");
         li.className = "item-row";
-        const isChecked = Boolean(checkedState[item.id]);
-        if (isChecked) {
-          li.classList.add("is-checked");
-        }
+        li.dataset.rowFor = item.id;
 
         const label = document.createElement("label");
         label.className = "item-label";
+        label.title = item.detail;
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.className = "item-checkbox";
-        checkbox.checked = isChecked;
         checkbox.dataset.itemId = item.id;
 
         const customBox = document.createElement("span");
@@ -272,12 +471,13 @@
         itemTitle.className = "item-title";
         itemTitle.textContent = item.title;
 
-        const itemDetail = document.createElement("span");
-        itemDetail.className = "item-detail";
-        itemDetail.textContent = item.detail;
+        const badge = document.createElement("span");
+        badge.className = "item-badge";
+        badge.dataset.badgeFor = item.id;
+        badge.textContent = getBadgeLabel(item);
 
         body.appendChild(itemTitle);
-        body.appendChild(itemDetail);
+        body.appendChild(badge);
 
         label.appendChild(checkbox);
         label.appendChild(customBox);
@@ -286,13 +486,9 @@
         list.appendChild(li);
 
         checkbox.addEventListener("change", () => {
-          checkedState[item.id] = checkbox.checked;
-          if (!checkbox.checked) {
-            delete checkedState[item.id];
-          }
-          li.classList.toggle("is-checked", checkbox.checked);
-          saveJson(STORAGE_KEYS.checked, checkedState);
-          updateProgress();
+          manualOverrides[item.id] = checkbox.checked;
+          saveJson(STORAGE_KEYS.manualOverrides, manualOverrides);
+          syncChecklistDOM();
         });
       }
 
@@ -300,10 +496,10 @@
       checklistRoot.appendChild(card);
     }
 
-    updateProgress();
+    syncChecklistDOM();
   }
 
-  function updateProgress() {
+  function syncChecklistDOM() {
     let totalItems = 0;
     let totalChecked = 0;
 
@@ -313,16 +509,32 @@
 
       for (const item of phase.items) {
         totalItems += 1;
-        if (checkedState[item.id]) {
+        const checked = isItemChecked(item.id);
+        const isAuto = checked && Boolean(autoChecked[item.id]) && manualOverrides[item.id] !== true;
+        if (checked) {
           totalChecked += 1;
           phaseChecked += 1;
+        }
+
+        const row = checklistRoot.querySelector(`[data-row-for="${item.id}"]`);
+        const checkbox = checklistRoot.querySelector(`input[data-item-id="${item.id}"]`);
+        const badge = checklistRoot.querySelector(`[data-badge-for="${item.id}"]`);
+        if (checkbox) {
+          checkbox.checked = checked;
+        }
+        if (row) {
+          row.classList.toggle("is-checked", checked);
+          row.classList.toggle("is-auto", isAuto);
+        }
+        if (badge) {
+          badge.textContent = isAuto ? "auto" : getBadgeLabel(item);
         }
       }
 
       const card = checklistRoot.querySelector(`[data-phase-id="${phase.id}"]`);
       const countPill = checklistRoot.querySelector(`[data-count-for="${phase.id}"]`);
       if (countPill) {
-        countPill.textContent = `${phaseChecked} / ${phaseTotal}`;
+        countPill.textContent = `${phaseChecked}/${phaseTotal}`;
       }
       if (card) {
         card.classList.toggle("is-complete", phaseTotal > 0 && phaseChecked === phaseTotal);
@@ -337,13 +549,21 @@
     completeBanner.hidden = totalItems === 0 || totalChecked !== totalItems;
   }
 
-  function resetChecklist() {
-    checkedState = {};
-    saveJson(STORAGE_KEYS.checked, checkedState);
+  function resetProblemSession() {
+    manualOverrides = {};
+    saveJson(STORAGE_KEYS.manualOverrides, manualOverrides);
     problemInput.value = "";
     saveRaw(STORAGE_KEYS.problem, "");
     resetTimer();
-    renderChecklist();
+
+    if (editor) {
+      editor.setValue(DEFAULT_PYTHON_TEMPLATE);
+      saveRaw(STORAGE_KEYS.code, DEFAULT_PYTHON_TEMPLATE);
+      syncFromEditor(DEFAULT_PYTHON_TEMPLATE);
+      flashNvimMessage("Fresh problem template loaded");
+    } else {
+      syncChecklistDOM();
+    }
   }
 
   // Neovim Python Editor Setup
@@ -445,7 +665,11 @@
       return;
     }
 
-    const savedCode = loadRaw(STORAGE_KEYS.code, DEFAULT_PYTHON_TEMPLATE);
+    let savedCode = loadRaw(STORAGE_KEYS.code, "");
+    if (!savedCode || savedCode.trim() === PREVIOUS_DEFAULT_TEMPLATE.trim()) {
+      savedCode = DEFAULT_PYTHON_TEMPLATE;
+      saveRaw(STORAGE_KEYS.code, savedCode);
+    }
 
     editor = window.CodeMirror.fromTextArea(editorTextarea, {
       mode: "python",
@@ -484,7 +708,7 @@
 
       window.CodeMirror.Vim.defineEx("template", "template", () => {
         editor.setValue(DEFAULT_PYTHON_TEMPLATE);
-        saveRaw(STORAGE_KEYS.code, editor.getValue());
+        saveRaw(STORAGE_KEYS.code, DEFAULT_PYTHON_TEMPLATE);
         flashNvimMessage("Template loaded");
       });
 
@@ -507,9 +731,11 @@
     }
 
     editor.on("change", () => {
-      saveRaw(STORAGE_KEYS.code, editor.getValue());
+      const value = editor.getValue();
+      saveRaw(STORAGE_KEYS.code, value);
       saveDotEl.textContent = "saved";
       updateCursorStatus();
+      syncFromEditor(value);
     });
 
     editor.on("cursorActivity", () => {
@@ -531,6 +757,7 @@
     refreshLineNumbers();
     updateCursorStatus();
     updateModeBadge(vimEnabled ? "normal" : "standard");
+    syncFromEditor(savedCode);
   }
 
   // Bind UI Events
@@ -546,8 +773,8 @@
   themeToggleBtn.addEventListener("click", toggleTheme);
   timerToggleBtn.addEventListener("click", toggleTimer);
   timerResetBtn.addEventListener("click", resetTimer);
-  resetAllBtn.addEventListener("click", resetChecklist);
-  bannerResetBtn.addEventListener("click", resetChecklist);
+  resetAllBtn.addEventListener("click", resetProblemSession);
+  bannerResetBtn.addEventListener("click", resetProblemSession);
 
   vimToggleBtn.addEventListener("click", toggleVimMode);
   rnuToggleBtn.addEventListener("click", () => setRelativeNumbers(!relativeNumbers));
@@ -565,7 +792,7 @@
   templateBtn.addEventListener("click", () => {
     if (!editor) return;
     editor.setValue(DEFAULT_PYTHON_TEMPLATE);
-    saveRaw(STORAGE_KEYS.code, editor.getValue());
+    saveRaw(STORAGE_KEYS.code, DEFAULT_PYTHON_TEMPLATE);
     editor.focus();
     flashNvimMessage("Template loaded");
   });

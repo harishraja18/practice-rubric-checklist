@@ -37,8 +37,8 @@
       <div class="topbar-controls">
         <div class="view-switcher" role="group" aria-label="Workspace layout">
           <button type="button" class="view-btn" data-view-target="split">Split</button>
-          <button type="button" class="view-btn" data-view-target="checklist">Checklist</button>
           <button type="button" class="view-btn" data-view-target="code">Code</button>
+          <button type="button" class="view-btn" data-view-target="checklist">Checklist</button>
         </div>
 
         <div class="timer-pill" aria-label="Practice Timer">
@@ -77,7 +77,7 @@
           </svg>
         </button>
 
-        <button id="reset-all" type="button" class="btn-secondary">Reset</button>
+        <button id="reset-all" type="button" class="btn-secondary" title="Reset checklist, timer, and load fresh template">New Problem</button>
       </div>
     </div>
 
@@ -93,35 +93,6 @@
 
   <main class="container workspace-shell">
     <div class="workspace-grid">
-      <section class="checklist-pane" aria-label="Problem-Solving Checklist">
-        <div class="session-bar">
-          <label class="problem-field">
-            <span class="problem-label">Problem</span>
-            <input
-              id="problem-input"
-              type="text"
-              placeholder="Optional: Two Sum, Binary Search..."
-              autocomplete="off"
-            />
-          </label>
-        </div>
-
-        <div id="checklist-root" class="phases-list"></div>
-
-        <section id="complete-banner" class="complete-banner" hidden>
-          <div class="complete-icon" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-          </div>
-          <div class="complete-text">
-            <h2>All rubric checks complete</h2>
-            <p>Solid execution. Reset the checklist whenever you are ready for the next problem.</p>
-          </div>
-          <button id="banner-reset" type="button" class="btn-primary">Next Problem</button>
-        </section>
-      </section>
-
       <section class="editor-pane" aria-label="Neovim Python Editor">
         <div class="nvim-window">
           <div class="nvim-bufferline">
@@ -129,15 +100,16 @@
               <div class="nvim-tab is-active">
                 <span class="py-badge" aria-hidden="true">py</span>
                 <span class="nvim-tab-name">solution.py</span>
-                <span id="nvim-save-dot" class="nvim-save-dot" title="Saved locally">saved</span>
+                <span id="nvim-save-dot" class="nvim-save-dot" title="Auto-saved locally">saved</span>
               </div>
+              <span class="sync-pill" title="Filling docstring sections automatically checks off rubric items">Docstring → Auto-Sync</span>
             </div>
 
             <div class="nvim-actions">
               <button id="nvim-vim-toggle" type="button" class="nvim-chip is-active" title="Toggle Neovim Vim keybindings">Vim: ON</button>
               <button id="nvim-rnu-toggle" type="button" class="nvim-chip is-active" title="Toggle relative line numbers">Rel#</button>
               <button id="nvim-copy" type="button" class="nvim-chip" title="Copy Python code">Copy</button>
-              <button id="nvim-template" type="button" class="nvim-chip" title="Load Python starter template">Template</button>
+              <button id="nvim-template" type="button" class="nvim-chip" title="Load Python docstring + starter template">Template</button>
               <button id="nvim-clear" type="button" class="nvim-chip" title="Clear editor buffer">Clear</button>
             </div>
           </div>
@@ -166,14 +138,39 @@
           </div>
         </div>
       </section>
+
+      <aside class="checklist-pane" aria-label="Live Rubric Checklist">
+        <div class="session-bar">
+          <label class="problem-field">
+            <span class="problem-label">Problem</span>
+            <input
+              id="problem-input"
+              type="text"
+              placeholder="Auto-syncs from docstring Problem: line"
+              autocomplete="off"
+            />
+          </label>
+        </div>
+
+        <div id="checklist-root" class="phases-list"></div>
+
+        <section id="complete-banner" class="complete-banner" hidden>
+          <div class="complete-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="complete-text">
+            <h2>All rubric checks complete</h2>
+            <p>Ready for the next problem.</p>
+          </div>
+          <button id="banner-reset" type="button" class="btn-primary">Next</button>
+        </section>
+      </aside>
     </div>
   </main>
 
-  <footer class="container footer">
-    <p>Checklist &amp; Python buffer auto-save locally in your browser. Zero tracking, 100% free.</p>
-  </footer>
-
-  <script id="rubric-data" type="application/json">{"phases": [{"id": "read-understand", "number": "01", "title": "Read & Understand", "timeGuide": "0–5 min", "description": "Lock down the exact problem statement and constraints before thinking about code.", "items": [{"id": "read-twice", "title": "Read the problem statement twice", "detail": "Read every sentence twice from start to finish; catch subtle ordering guarantees, tie-breakers, and constraints."}, {"id": "io-types", "title": "Identify inputs, outputs, and types", "detail": "Confirm parameter types, return format, 0-based vs 1-based indexing, and whether in-place mutation is allowed."}, {"id": "constraints-bounds", "title": "Extract all constraints & bounds", "detail": "Note max N, value ranges (negatives, zeros, duplicates), overflow risks, and whether input can be empty."}, {"id": "restate-problem", "title": "Restate the problem in your own words", "detail": "Summarize the exact goal in one plain sentence to confirm zero ambiguity."}, {"id": "manual-examples", "title": "Walk through examples by hand", "detail": "Trace the given examples manually and verify 1 small custom example by hand."}]}, {"id": "pattern-complexity", "number": "02", "title": "Pattern & Complexity Design", "timeGuide": "5–15 min", "description": "Move systematically from a correct baseline to an optimal, constraint-safe algorithm.", "items": [{"id": "brute-force", "title": "Formulate the brute-force baseline first", "detail": "Identify the simplest correct solution and note its Time & Space complexity."}, {"id": "bottleneck-pattern", "title": "Spot the bottleneck & match the pattern", "detail": "Identify repeated work or wasted scans; map to Two Pointers, Sliding Window, Binary Search, Stack/Queue, Heap, Graph, DP, or Greedy."}, {"id": "justify-invariant", "title": "Justify why the optimal approach works", "detail": "Articulate the core invariant, greedy choice, or DP state transition before writing code."}, {"id": "target-complexity", "title": "Lock in target Time & Space complexity", "detail": "Calculate Big-O Time and Auxiliary Space (including recursion stack) and verify it fits constraints."}]}, {"id": "edge-cases-plan", "number": "03", "title": "Edge Cases & Plan", "timeGuide": "Before Coding", "description": "Catch boundary traps and map out structure before typing a single line.", "items": [{"id": "list-edge-cases", "title": "List critical edge cases upfront", "detail": "Check empty/size-0, size 1, all identical elements, sorted/reverse-sorted, negatives/zeros, overflow, and cycles or disconnected graphs."}, {"id": "outline-plan", "title": "Outline a step-by-step plan", "detail": "Draft 3–5 concise pseudocode steps covering initialization, core loop/recursion, and return state."}, {"id": "verify-bounds", "title": "Check boundary conditions & indexing", "detail": "Verify < vs <=, inclusive vs exclusive intervals, mid calculation, and recursion base cases."}]}, {"id": "clean-coding", "number": "04", "title": "Clean Implementation", "timeGuide": "Coding", "description": "Write clear, modular, bug-resistant code on the first pass.", "items": [{"id": "readable-modular", "title": "Use clear names and modular helpers", "detail": "Prefer descriptive identifiers, shallow nesting, and early returns over tangled conditionals."}, {"id": "guard-inputs", "title": "Guard base and empty cases cleanly", "detail": "Handle trivial/empty inputs explicitly at the top and avoid unintended side effects."}, {"id": "preserve-invariants", "title": "Keep loop & state invariants tight", "detail": "Verify pointer updates, visited-set timing (mark on enqueue for BFS), and overflow-safe math."}]}, {"id": "dry-run-verify", "number": "05", "title": "Dry Run & Verification", "timeGuide": "Before Finishing", "description": "Prove correctness on paper before relying on test execution.", "items": [{"id": "trace-normal", "title": "Dry-run line-by-line on a normal example", "detail": "Step through actual variable states manually from start to return without running the code first."}, {"id": "trace-edge-cases", "title": "Dry-run at least 2–3 edge cases", "detail": "Trace minimum input, boundary case, and a duplicate/tricky case through your written code."}, {"id": "check-termination", "title": "Confirm termination & no off-by-one bugs", "detail": "Verify every loop strictly progresses, recursion always reaches a base case, and indices stay in bounds."}, {"id": "reverify-complexity", "title": "Re-verify actual implemented complexity", "detail": "Check for hidden costs inside loops (string concatenation, array slicing, copying, or repeated sorting)."}]}, {"id": "post-solve-maintenance", "number": "06", "title": "Post-Solve Maintenance", "timeGuide": "After Solving", "description": "Convert every problem into lasting pattern memory.", "items": [{"id": "log-friction", "title": "Note any friction, hint, or missed edge case", "detail": "Identify the exact step where you slowed down or hit a bug so you recognize it next time."}, {"id": "pattern-trigger", "title": "Distill the 1-line pattern trigger", "detail": "Summarize the cue: \"When you see [constraint/signal], reach for [technique].\""}, {"id": "independent-recall", "title": "Confirm clean independent derivation", "detail": "Make sure you can re-derive and write the optimal solution from scratch without hints."}, {"id": "spaced-review", "title": "Schedule spaced review if needed", "detail": "Flag for a quick re-solve in 3–7 days if it was not solved cleanly within your target time."}]}]}</script>
+  <script id="rubric-data" type="application/json">{"phases": [{"id": "read-understand", "number": "01", "title": "Read & Understand", "timeGuide": "0–5m", "items": [{"id": "read-twice", "title": "Read the problem twice", "detail": "Read every sentence twice; catch ordering guarantees and tie-breakers.", "sync": {"type": "checkbox", "label": "Read Twice:"}}, {"id": "io-types", "title": "Inputs, outputs & types", "detail": "Confirm parameter types, return format, indexing, and mutability.", "sync": {"type": "field", "label": "I/O:"}}, {"id": "constraints-bounds", "title": "Constraints & bounds", "detail": "Note max N, value ranges, negatives/zeros, duplicates, and overflow.", "sync": {"type": "field", "label": "Constraints:"}}, {"id": "restate-problem", "title": "Restate in own words", "detail": "Summarize the core requirement in one plain sentence.", "sync": {"type": "field", "label": "Restate:"}}, {"id": "manual-examples", "title": "Walk examples by hand", "detail": "Trace provided examples and 1 small custom case manually.", "sync": {"type": "field", "label": "Examples:"}}]}, {"id": "pattern-complexity", "number": "02", "title": "Pattern & Complexity", "timeGuide": "5–15m", "items": [{"id": "brute-force", "title": "Brute-force baseline", "detail": "State the simplest correct baseline and its Big-O.", "sync": {"type": "field", "label": "Brute Force:"}}, {"id": "bottleneck-pattern", "title": "Bottleneck & pattern", "detail": "Spot repeated work; match Two Pointers, Sliding Window, BS, Heap, Graph, DP, or Greedy.", "sync": {"type": "field", "label": "Pattern:"}}, {"id": "justify-invariant", "title": "Justify invariant / proof", "detail": "State why the greedy choice, invariant, or transition holds.", "sync": {"type": "field", "label": "Invariant:"}}, {"id": "target-complexity", "title": "Target Time & Space", "detail": "Verify Big-O Time and Auxiliary Space fit constraints.", "sync": {"type": "field", "label": "Time / Space:"}}]}, {"id": "edge-cases-plan", "number": "03", "title": "Edge Cases & Plan", "timeGuide": "Pre-code", "items": [{"id": "list-edge-cases", "title": "List critical edge cases", "detail": "Empty, size 1, duplicates, sorted/reverse, negatives, overflow, cycles.", "sync": {"type": "field", "label": "Edge Cases:"}}, {"id": "outline-plan", "title": "Step-by-step plan", "detail": "Outline initialization, core transition, and return steps.", "sync": {"type": "field", "label": "Plan:"}}, {"id": "verify-bounds", "title": "Bounds & base cases", "detail": "Check < vs <=, inclusive vs exclusive intervals, and recursion base cases.", "sync": {"type": "field", "label": "Bounds:"}}]}, {"id": "clean-coding", "number": "04", "title": "Clean Implementation", "timeGuide": "Coding", "items": [{"id": "readable-modular", "title": "Modular readable code", "detail": "Clear names, shallow nesting, early returns (auto-detected from code).", "sync": {"type": "code", "rule": "hasImplementation"}}, {"id": "guard-inputs", "title": "Guard base & empty cases", "detail": "Handle trivial/empty inputs explicitly (auto-detected via if/guard).", "sync": {"type": "code", "rule": "hasGuard"}}, {"id": "preserve-invariants", "title": "Tight state & loop invariants", "detail": "Verify updates, visited timing, and return logic (auto-detected from code).", "sync": {"type": "code", "rule": "hasLogicFlow"}}]}, {"id": "dry-run-verify", "number": "05", "title": "Dry Run & Verify", "timeGuide": "Pre-done", "items": [{"id": "trace-normal", "title": "Trace normal example", "detail": "Step through variables line-by-line without running first.", "sync": {"type": "field", "label": "Trace Normal:"}}, {"id": "trace-edge-cases", "title": "Trace 2–3 edge cases", "detail": "Walk minimum, boundary, and duplicate cases through your code.", "sync": {"type": "field", "label": "Trace Edge:"}}, {"id": "check-termination", "title": "Termination & off-by-one", "detail": "Confirm every loop progresses and indices stay in bounds.", "sync": {"type": "checkbox", "label": "Termination OK:"}}, {"id": "reverify-complexity", "title": "Re-verify final Big-O", "detail": "Check for hidden costs inside loops (slicing, copying, string concat).", "sync": {"type": "field", "label": "Final Big-O:"}}]}, {"id": "post-solve-maintenance", "number": "06", "title": "Post-Solve Review", "timeGuide": "After", "items": [{"id": "log-friction", "title": "Note friction or bugs", "detail": "Log where you hesitated or missed an edge case.", "sync": {"type": "field", "label": "Friction:"}}, {"id": "pattern-trigger", "title": "1-line pattern trigger", "detail": "When you see [signal], reach for [technique].", "sync": {"type": "field", "label": "Takeaway:"}}, {"id": "independent-recall", "title": "Clean independent recall", "detail": "Confirm you can re-derive and code cleanly without hints.", "sync": {"type": "checkbox", "label": "Clean Recall:"}}, {"id": "spaced-review", "title": "Spaced review flag", "detail": "Mark review date (e.g., 3d / 7d / none) if needed.", "sync": {"type": "field", "label": "Review:"}}]}]}</script>
   <script src="vendor/codemirror/codemirror.min.js"></script>
   <script src="vendor/codemirror/python.min.js"></script>
   <script src="vendor/codemirror/searchcursor.min.js"></script>

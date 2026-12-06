@@ -12,7 +12,7 @@
   --accent-border: rgba(16, 185, 129, 0.35);
   --shadow: 0 1px 2px rgba(17, 24, 39, 0.05);
   --topbar-bg: rgba(255, 255, 255, 0.92);
-  --radius: 12px;
+  --radius: 11px;
 
   /* Neovim light palette */
   --nvim-bg: #ffffff;
@@ -50,7 +50,7 @@
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   --topbar-bg: rgba(11, 15, 20, 0.9);
 
-  /* Neovim Tokyo-Night-inspired dark palette */
+  /* Neovim dark palette */
   --nvim-bg: #141821;
   --nvim-chrome: #0f131a;
   --nvim-tab-bg: #141821;
@@ -91,25 +91,23 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
-  line-height: 1.5;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
 .container {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1480px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 16px;
 }
 
-body[data-view="checklist"] .workspace-shell,
-body[data-view="checklist"] .footer {
-  max-width: 840px;
+body[data-view="checklist"] .workspace-shell {
+  max-width: 760px;
 }
 
-body[data-view="code"] .workspace-shell,
-body[data-view="code"] .footer {
-  max-width: 1220px;
+body[data-view="code"] .workspace-shell {
+  max-width: 1240px;
 }
 
 /* Sticky Topbar */
@@ -128,8 +126,8 @@ body[data-view="code"] .footer {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 11px;
-  padding-bottom: 9px;
+  padding-top: 9px;
+  padding-bottom: 7px;
   flex-wrap: wrap;
 }
 
@@ -141,9 +139,9 @@ body[data-view="code"] .footer {
 }
 
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--accent);
   color: #ffffff;
   display: grid;
@@ -153,17 +151,17 @@ body[data-view="code"] .footer {
 
 .site-title {
   margin: 0;
-  font-size: 1.04rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: -0.015em;
   line-height: 1.2;
 }
 
 .site-subtitle {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
+  margin: 1px 0 0;
+  font-size: 0.75rem;
   color: var(--text-muted);
-  line-height: 1.25;
+  line-height: 1.2;
 }
 
 .topbar-controls {
@@ -177,7 +175,7 @@ body[data-view="code"] .footer {
   display: inline-flex;
   align-items: center;
   padding: 3px;
-  border-radius: 9px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--bg);
   gap: 2px;
@@ -188,7 +186,7 @@ body[data-view="code"] .footer {
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 6px;
@@ -210,7 +208,7 @@ body[data-view="code"] .footer {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 6px 4px 10px;
+  padding: 3px 6px 3px 10px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -218,15 +216,15 @@ body[data-view="code"] .footer {
 }
 
 .timer-display {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text);
-  min-width: 44px;
+  min-width: 42px;
 }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   border: none;
   background: transparent;
@@ -243,8 +241,8 @@ body[data-view="code"] .footer {
 }
 
 .theme-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -252,10 +250,10 @@ body[data-view="code"] .footer {
 .btn-secondary,
 .btn-primary {
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
   border-radius: 8px;
-  padding: 7px 12px;
+  padding: 6px 11px;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
@@ -283,7 +281,7 @@ body[data-view="code"] .footer {
 
 /* Progress Strip */
 .progress-strip {
-  padding-bottom: 9px;
+  padding-bottom: 8px;
 }
 
 .progress-strip-inner {
@@ -294,7 +292,7 @@ body[data-view="code"] .footer {
 
 .progress-track {
   flex: 1;
-  height: 6px;
+  height: 5px;
   border-radius: 999px;
   background: var(--border);
   overflow: hidden;
@@ -309,23 +307,23 @@ body[data-view="code"] .footer {
 }
 
 .progress-label {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* Workspace Grid */
+/* Workspace Grid: Left = Spacious Neovim Editor, Right = Compact Live Checklist */
 .workspace-shell {
-  padding-top: 16px;
-  padding-bottom: 24px;
+  padding-top: 12px;
+  padding-bottom: 14px;
 }
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 410px);
+  gap: 14px;
   align-items: start;
 }
 
@@ -345,296 +343,16 @@ body[data-view="code"] .checklist-pane {
   display: none;
 }
 
-/* Checklist Pane */
-.session-bar {
-  margin-bottom: 14px;
-}
-
-.problem-field {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 9px 14px;
-  box-shadow: var(--shadow);
-}
-
-.problem-label {
-  font-size: 0.76rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  flex-shrink: 0;
-}
-
-.problem-field input {
-  width: 100%;
-  border: none;
-  outline: none;
-  background: transparent;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.9rem;
-}
-
-.problem-field input::placeholder {
-  color: var(--text-faint);
-}
-
-.phases-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.phase-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  transition: border-color 0.2s ease;
-}
-
-.phase-card.is-complete {
-  border-color: var(--accent-border);
-}
-
-.phase-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 13px 15px 10px;
-  border-bottom: 1px solid var(--border);
-}
-
-.phase-title-group {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.phase-num {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 7px;
-  margin-top: 2px;
-  font-variant-numeric: tabular-nums;
-}
-
-.phase-card.is-complete .phase-num {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-}
-
-.phase-title {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.phase-desc {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.phase-meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.time-pill,
-.count-pill {
-  font-size: 0.71rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 2px 8px;
-  white-space: nowrap;
-}
-
-.count-pill {
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.phase-card.is-complete .count-pill {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-}
-
-.items-list {
-  list-style: none;
-  margin: 0;
-  padding: 4px 0;
-}
-
-.item-row {
-  border-bottom: 1px solid var(--border);
-}
-
-.item-row:last-child {
-  border-bottom: none;
-}
-
-.item-label {
-  display: flex;
-  align-items: flex-start;
-  gap: 11px;
-  padding: 10px 15px;
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 0.12s ease;
-}
-
-.item-label:hover {
-  background: var(--surface-hover);
-}
-
-.item-checkbox {
-  position: absolute;
-  opacity: 0;
-  width: 0;
-  height: 0;
-}
-
-.custom-box {
-  width: 19px;
-  height: 19px;
-  margin-top: 2px;
-  border-radius: 6px;
-  border: 1.75px solid var(--border-strong);
-  background: var(--surface);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  color: #ffffff;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.custom-box svg {
-  opacity: 0;
-  transform: scale(0.75);
-  transition: opacity 0.12s ease, transform 0.12s ease;
-}
-
-.item-checkbox:focus-visible + .custom-box {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.item-checkbox:checked + .custom-box {
-  background: var(--accent);
-  border-color: var(--accent);
-}
-
-.item-checkbox:checked + .custom-box svg {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.item-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.item-title {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text);
-  transition: color 0.15s ease;
-}
-
-.item-detail {
-  font-size: 0.79rem;
-  color: var(--text-muted);
-  transition: color 0.15s ease;
-}
-
-.item-row.is-checked .item-title {
-  color: var(--text-muted);
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
-}
-
-.item-row.is-checked .item-detail {
-  color: var(--text-faint);
-}
-
-.complete-banner {
-  margin-top: 16px;
-  padding: 15px;
-  border-radius: var(--radius);
-  border: 1px solid var(--accent-border);
-  background: var(--accent-soft);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.complete-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: #ffffff;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.complete-text {
-  flex: 1;
-  min-width: 180px;
-}
-
-.complete-text h2 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.complete-text p {
-  margin: 2px 0 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-/* Neovim Editor Pane */
+/* Left Neovim Editor Pane */
 .editor-pane {
-  position: sticky;
-  top: 106px;
-}
-
-body[data-view="code"] .editor-pane {
-  position: static;
+  min-width: 0;
 }
 
 .nvim-window {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 128px);
-  min-height: 520px;
+  height: calc(100vh - 108px);
+  min-height: 560px;
   background: var(--nvim-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -642,16 +360,11 @@ body[data-view="code"] .editor-pane {
   overflow: hidden;
 }
 
-body[data-view="code"] .nvim-window {
-  height: calc(100vh - 140px);
-  min-height: 600px;
-}
-
 .nvim-bufferline {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   background: var(--nvim-chrome);
   border-bottom: 1px solid var(--border);
   padding: 6px 10px 0 10px;
@@ -660,28 +373,28 @@ body[data-view="code"] .nvim-window {
 
 .nvim-tabs {
   display: flex;
-  align-items: flex-end;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
 }
 
 .nvim-tab {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   padding: 6px 12px;
   border-radius: 8px 8px 0 0;
   background: var(--nvim-tab-bg);
   border: 1px solid var(--border);
   border-bottom: 1px solid var(--nvim-tab-bg);
   margin-bottom: -1px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  font-size: 0.8rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.79rem;
   font-weight: 600;
   color: var(--text);
 }
 
 .py-badge {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   text-transform: uppercase;
   padding: 1px 5px;
@@ -691,9 +404,21 @@ body[data-view="code"] .nvim-window {
 }
 
 .nvim-save-dot {
-  font-size: 0.68rem;
+  font-size: 0.67rem;
   font-weight: 500;
   color: var(--accent);
+}
+
+.sync-pill {
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  margin-bottom: 4px;
+  white-space: nowrap;
 }
 
 .nvim-actions {
@@ -706,7 +431,7 @@ body[data-view="code"] .nvim-window {
 
 .nvim-chip {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   font-weight: 600;
   padding: 4px 9px;
   border-radius: 6px;
@@ -740,8 +465,8 @@ body[data-view="code"] .nvim-window {
   background: var(--nvim-bg);
   color: var(--text);
   font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 13.5px;
+  line-height: 1.55;
 }
 
 .nvim-editor-surface .CodeMirror-gutters {
@@ -753,7 +478,7 @@ body[data-view="code"] .nvim-window {
 .nvim-editor-surface .CodeMirror-linenumber {
   color: var(--nvim-gutter-text);
   padding: 0 10px 0 8px;
-  min-width: 38px;
+  min-width: 36px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -843,7 +568,7 @@ body[data-view="code"] .nvim-window {
   color: var(--nvim-status-text);
   border-top: 1px solid var(--border);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   line-height: 1;
   overflow: hidden;
 }
@@ -856,7 +581,7 @@ body[data-view="code"] .nvim-window {
 }
 
 .status-mode {
-  padding: 7px 11px;
+  padding: 6px 10px;
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #0b0f14;
@@ -884,7 +609,7 @@ body[data-view="code"] .nvim-window {
 }
 
 .status-seg {
-  padding: 0 9px;
+  padding: 0 8px;
   border-left: 1px solid var(--border);
   color: var(--text-muted);
   white-space: nowrap;
@@ -900,8 +625,8 @@ body[data-view="code"] .nvim-window {
 .nvim-hints {
   background: var(--nvim-chrome);
   border-top: 1px solid var(--border);
-  padding: 5px 12px;
-  font-size: 0.72rem;
+  padding: 4px 12px;
+  font-size: 0.71rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow-x: auto;
@@ -916,15 +641,301 @@ body[data-view="code"] .nvim-window {
   padding: 0 4px;
 }
 
-.footer {
-  padding-bottom: 24px;
-  text-align: center;
-  font-size: 0.76rem;
+/* Right Compact No-Scroll Live Checklist Pane */
+.checklist-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: calc(100vh - 108px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+body[data-view="checklist"] .checklist-pane {
+  max-height: none;
+  overflow-y: visible;
+  gap: 10px;
+}
+
+.session-bar {
+  flex-shrink: 0;
+}
+
+.problem-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 6px 11px;
+  box-shadow: var(--shadow);
+}
+
+.problem-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.problem-field input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+.problem-field input::placeholder {
   color: var(--text-faint);
 }
 
-.footer p {
+.phases-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.phase-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: border-color 0.2s ease;
+}
+
+.phase-card.is-complete {
+  border-color: var(--accent-border);
+}
+
+.phase-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-hover);
+}
+
+.phase-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.phase-num {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.phase-card.is-complete .phase-num {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.phase-title {
   margin: 0;
+  font-size: 0.79rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.phase-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.time-pill,
+.count-pill {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.count-pill {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.phase-card.is-complete .count-pill {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.items-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px 0;
+}
+
+.item-row {
+  border-bottom: 1px solid var(--border);
+}
+
+.item-row:last-child {
+  border-bottom: none;
+}
+
+.item-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.12s ease;
+}
+
+.item-label:hover {
+  background: var(--surface-hover);
+}
+
+.item-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.custom-box {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.custom-box svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.item-checkbox:focus-visible + .custom-box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.item-checkbox:checked + .custom-box {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.item-checkbox:checked + .custom-box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.item-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-title {
+  font-size: 0.77rem;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.15s ease;
+}
+
+.item-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.63rem;
+  font-weight: 600;
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+
+.item-row.is-auto .item-badge {
+  color: var(--accent);
+}
+
+.item-row.is-checked .item-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.4px;
+}
+
+/* Complete Banner */
+.complete-banner {
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.complete-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.complete-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.complete-text h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.complete-text p {
+  margin: 1px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
 }
 
 @media (max-width: 1024px) {
@@ -932,13 +943,14 @@ body[data-view="code"] .nvim-window {
     grid-template-columns: 1fr;
   }
 
-  .editor-pane {
-    position: static;
+  .nvim-window {
+    height: 520px;
+    min-height: 420px;
   }
 
-  .nvim-window {
-    height: 540px;
-    min-height: 440px;
+  .checklist-pane {
+    max-height: none;
+    overflow-y: visible;
   }
 }
 
@@ -952,13 +964,8 @@ body[data-view="code"] .nvim-window {
     justify-content: flex-start;
   }
 
-  .phase-header {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .phase-meta {
-    padding-left: 36px;
+  .sync-pill {
+    display: none;
   }
 
   .status-right .status-seg:nth-child(1),
