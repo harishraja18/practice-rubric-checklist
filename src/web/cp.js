@@ -98,7 +98,8 @@
       worker.terminate();
     }
     workerReady = false;
-    worker = new Worker("cp-worker.js");
+    const workerUrl = window.__CP_WORKER_URL || "cp-worker.js";
+    worker = new Worker(workerUrl);
 
     worker.onmessage = (event) => {
       const msg = event.data || {};

@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import html
 import http.server
 import json
@@ -15,6 +16,11 @@ TEMPLATE_DIR = ROOT_DIR / "src" / "web"
 RUBRIC_PATH = ROOT_DIR / "rubric.json"
 
 
+def _asset_version(path: Path) -> str:
+    """Return a short content hash for cache-busting static assets on GitHub Pages."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
 def build_site() -> Path:
     """Build the static checklist and editor site into OUTPUT_DIR using .env configuration."""
     load_dotenv(ROOT_DIR / ".env")
@@ -27,6 +33,13 @@ def build_site() -> Path:
     output_dir = ROOT_DIR / os.getenv("OUTPUT_DIR", "docs")
     output_dir.mkdir(parents=True, exist_ok=True)
 
+    asset_names = ("styles.css", "nvim-workspace.js", "app.js", "cp.js", "cp-worker.js")
+    versions = {}
+    for asset_name in asset_names:
+        src_path = TEMPLATE_DIR / asset_name
+        shutil.copy2(src_path, output_dir / asset_name)
+        versions[asset_name] = _asset_version(src_path)
+
     rubric_data = json.loads(RUBRIC_PATH.read_text(encoding="utf-8"))
     safe_rubric_json = json.dumps(rubric_data, ensure_ascii=False).replace("</", "<\\/")
 
@@ -36,11 +49,27 @@ def build_site() -> Path:
             template.replace("{{SITE_TITLE}}", html.escape(site_title))
             .replace("{{SITE_SUBTITLE}}", html.escape(site_subtitle))
             .replace("{{RUBRIC_JSON}}", safe_rubric_json)
+            .replace('href="styles.css"', f'href="styles.css?v={versions["styles.css"]}"')
+            .replace(
+                'src="nvim-workspace.js"',
+                f'src="nvim-workspace.js?v={versions["nvim-workspace.js"]}"',
+            )
+            .replace('src="app.js"', f'src="app.js?v={versions["app.js"]}"')
+            .replace(
+                'src="cp.js"',
+                f'src="cp.js?v={versions["cp.js"]}"',
+            )
         )
+        if page_name == "cp.html":
+            worker_tag = (
+                f'<script>window.__CP_WORKER_URL = "cp-worker.js?v={versions["cp-worker.js"]}";</script>\n'
+                f'  <script src="cp.js?v={versions["cp.js"]}"></script>'
+            )
+            rendered_html = rendered_html.replace(
+                f'<script src="cp.js?v={versions["cp.js"]}"></script>',
+                worker_tag,
+            )
         (output_dir / page_name).write_text(rendered_html, encoding="utf-8")
-
-    for asset_name in ("styles.css", "nvim-workspace.js", "app.js", "cp.js", "cp-worker.js"):
-        shutil.copy2(TEMPLATE_DIR / asset_name, output_dir / asset_name)
 
     vendor_src = TEMPLATE_DIR / "vendor"
     vendor_dst = output_dir / "vendor"
