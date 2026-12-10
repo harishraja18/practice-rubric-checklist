@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Competitive Practice · {{SITE_TITLE}}</title>
+  <meta name="description" content="Free in-browser Competitive Programming Python editor with Neovim keybindings, question scratchpad, and instant execution." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="vendor/codemirror/codemirror.min.css" />
+  <link rel="stylesheet" href="vendor/codemirror/dialog.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('rubric_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="cp-page" data-view="split">
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">Competitive Practice</h1>
+          <p class="site-subtitle">Clean Neovim Python Runner · Free In-Browser Execution</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <nav class="mode-nav" aria-label="Practice mode">
+          <a href="index.html" class="mode-link">DSA Rubric</a>
+          <a href="cp.html" class="mode-link is-active">Competitive</a>
+        </nav>
+
+        <div class="view-switcher" role="group" aria-label="Competitive layout">
+          <button type="button" class="view-btn" data-view-target="split">Split</button>
+          <button type="button" class="view-btn" data-view-target="code">Code</button>
+          <button type="button" class="view-btn" data-view-target="problem">Question</button>
+        </div>
+
+        <div class="timer-pill" aria-label="Practice Timer">
+          <span id="timer-display" class="timer-display">00:00</span>
+          <button id="timer-toggle" type="button" class="icon-btn" title="Start / Pause timer" aria-label="Start or pause timer">
+            <svg id="timer-icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+            <svg id="timer-icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" hidden>
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+          <button id="timer-reset" type="button" class="icon-btn" title="Reset timer" aria-label="Reset timer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button id="theme-toggle" type="button" class="icon-btn theme-btn" title="Toggle light or dark mode" aria-label="Toggle theme">
+          <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="cp-new-problem" type="button" class="btn-secondary" title="Clear question, reset timer, and load fresh template">New Problem</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container cp-shell">
+    <div class="cp-grid">
+      <section class="cp-question-pane" aria-label="Question White Space">
+        <div class="cp-question-header">
+          <h2 class="cp-panel-title">Question Space</h2>
+          <button id="cp-clear-question" type="button" class="cp-text-btn">Clear</button>
+        </div>
+
+        <div class="cp-title-row">
+          <input
+            id="cp-problem-title"
+            class="cp-title-input"
+            type="text"
+            placeholder="Problem title / link (optional)"
+            autocomplete="off"
+          />
+        </div>
+
+        <textarea
+          id="cp-problem-text"
+          class="cp-question-textarea"
+          placeholder="Paste the competitive programming problem statement, constraints, and sample cases here..."
+          spellcheck="false"
+        ></textarea>
+      </section>
+
+      <section class="cp-runner-pane" aria-label="Competitive Programming Editor and Runner">
+        <div class="nvim-window cp-nvim-window">
+          <div class="nvim-bufferline">
+            <div class="nvim-tabs">
+              <div class="nvim-tab is-active">
+                <span class="py-badge" aria-hidden="true">py</span>
+                <span class="nvim-tab-name">main.py</span>
+                <span id="nvim-save-dot" class="nvim-save-dot" title="Auto-saved locally">saved</span>
+              </div>
+            </div>
+
+            <div class="nvim-actions">
+              <button id="cp-run-btn" type="button" class="nvim-chip nvim-chip-run" title="Run Python code (Ctrl+Enter / Cmd+Enter)">▶ Run</button>
+              <button id="cp-stop-btn" type="button" class="nvim-chip nvim-chip-stop" title="Stop execution" hidden>■ Stop</button>
+              <button id="nvim-vim-toggle" type="button" class="nvim-chip is-active" title="Toggle Neovim Vim keybindings">Vim: ON</button>
+              <button id="nvim-rnu-toggle" type="button" class="nvim-chip is-active" title="Toggle relative line numbers">Rel#</button>
+              <button id="nvim-copy" type="button" class="nvim-chip" title="Copy Python code">Copy</button>
+              <button id="nvim-template" type="button" class="nvim-chip" title="Load Competitive Programming Python template">Template</button>
+              <button id="nvim-clear" type="button" class="nvim-chip" title="Clear editor buffer">Clear</button>
+            </div>
+          </div>
+
+          <div class="nvim-editor-surface">
+            <textarea id="cp-editor" aria-label="Competitive programming Python editor"></textarea>
+          </div>
+
+          <div class="nvim-statusline" aria-live="polite">
+            <div class="status-left">
+              <span id="nvim-mode-badge" class="status-mode mode-normal">NORMAL</span>
+              <span class="status-file">main.py</span>
+              <span id="nvim-msg" class="status-msg"></span>
+            </div>
+            <div class="status-right">
+              <span class="status-seg">jk→Esc</span>
+              <span class="status-seg">python</span>
+              <span class="status-seg">utf-8</span>
+              <span id="nvim-cursor-pos" class="status-seg status-pos">Ln 1, Col 1</span>
+              <span id="nvim-scroll-pct" class="status-seg status-pct">Top</span>
+            </div>
+          </div>
+
+          <div id="nvim-hints" class="nvim-hints">
+            <span>Insert: <code>jk</code> → Esc · Normal: <code>i</code> insert · <code>v</code> visual · <code>/</code> search · <code>gcc</code> comment · <code>:run</code> / <code>Ctrl+Enter</code> run</span>
+          </div>
+        </div>
+
+        <div class="cp-io-grid">
+          <div class="cp-io-card">
+            <div class="cp-io-header">
+              <h2 class="cp-panel-title">Input (stdin)</h2>
+              <button id="cp-clear-stdin" type="button" class="cp-text-btn">Clear</button>
+            </div>
+            <textarea
+              id="cp-stdin"
+              class="cp-io-textarea"
+              placeholder="Paste sample input here..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="cp-io-card">
+            <div class="cp-io-header">
+              <div class="cp-io-title-group">
+                <h2 class="cp-panel-title">Output</h2>
+                <span id="cp-run-status" class="cp-run-status">Ready</span>
+              </div>
+              <button id="cp-clear-output" type="button" class="cp-text-btn">Clear</button>
+            </div>
+            <pre id="cp-output" class="cp-output-pre is-empty">Click "▶ Run" or press Ctrl+Enter to execute your Python code.</pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="vendor/codemirror/codemirror.min.js"></script>
+  <script src="vendor/codemirror/python.min.js"></script>
+  <script src="vendor/codemirror/searchcursor.min.js"></script>
+  <script src="vendor/codemirror/dialog.min.js"></script>
+  <script src="vendor/codemirror/matchbrackets.min.js"></script>
+  <script src="vendor/codemirror/closebrackets.min.js"></script>
+  <script src="vendor/codemirror/active-line.min.js"></script>
+  <script src="vendor/codemirror/comment.min.js"></script>
+  <script src="vendor/codemirror/vim.min.js"></script>
+  <script src="nvim-workspace.js"></script>
+  <script src="cp.js"></script>
+</body>
+</html>

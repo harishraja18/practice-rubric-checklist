@@ -30,16 +30,17 @@ def build_site() -> Path:
     rubric_data = json.loads(RUBRIC_PATH.read_text(encoding="utf-8"))
     safe_rubric_json = json.dumps(rubric_data, ensure_ascii=False).replace("</", "<\\/")
 
-    index_template = (TEMPLATE_DIR / "index.html").read_text(encoding="utf-8")
-    rendered_html = (
-        index_template.replace("{{SITE_TITLE}}", html.escape(site_title))
-        .replace("{{SITE_SUBTITLE}}", html.escape(site_subtitle))
-        .replace("{{RUBRIC_JSON}}", safe_rubric_json)
-    )
+    for page_name in ("index.html", "cp.html"):
+        template = (TEMPLATE_DIR / page_name).read_text(encoding="utf-8")
+        rendered_html = (
+            template.replace("{{SITE_TITLE}}", html.escape(site_title))
+            .replace("{{SITE_SUBTITLE}}", html.escape(site_subtitle))
+            .replace("{{RUBRIC_JSON}}", safe_rubric_json)
+        )
+        (output_dir / page_name).write_text(rendered_html, encoding="utf-8")
 
-    (output_dir / "index.html").write_text(rendered_html, encoding="utf-8")
-    shutil.copy2(TEMPLATE_DIR / "styles.css", output_dir / "styles.css")
-    shutil.copy2(TEMPLATE_DIR / "app.js", output_dir / "app.js")
+    for asset_name in ("styles.css", "nvim-workspace.js", "app.js", "cp.js", "cp-worker.js"):
+        shutil.copy2(TEMPLATE_DIR / asset_name, output_dir / asset_name)
 
     vendor_src = TEMPLATE_DIR / "vendor"
     vendor_dst = output_dir / "vendor"

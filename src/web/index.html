@@ -35,6 +35,11 @@
       </div>
 
       <div class="topbar-controls">
+        <nav class="mode-nav" aria-label="Practice mode">
+          <a href="index.html" class="mode-link is-active">DSA Rubric</a>
+          <a href="cp.html" class="mode-link">Competitive</a>
+        </nav>
+
         <div class="view-switcher" role="group" aria-label="Workspace layout">
           <button type="button" class="view-btn" data-view-target="split">Split</button>
           <button type="button" class="view-btn" data-view-target="code">Code</button>
@@ -125,6 +130,7 @@
               <span id="nvim-msg" class="status-msg"></span>
             </div>
             <div class="status-right">
+              <span class="status-seg">jk→Esc</span>
               <span class="status-seg">python</span>
               <span class="status-seg">utf-8</span>
               <span class="status-seg">4sp</span>
@@ -134,7 +140,7 @@
           </div>
 
           <div id="nvim-hints" class="nvim-hints">
-            <span>Normal: <code>i</code> insert · <code>v</code> visual · <code>/</code> search · <code>gcc</code> comment · <code>:w</code> save · <code>:set rnu</code> rel# · <code>u</code> undo · <code>Ctrl-r</code> redo</span>
+            <span>Insert: <code>jk</code> → Esc · Normal: <code>i</code> insert · <code>v</code> visual · <code>/</code> search · <code>gcc</code> comment · <code>:w</code> save · <code>u</code> undo</span>
           </div>
         </div>
       </section>
@@ -180,6 +186,7 @@
   <script src="vendor/codemirror/active-line.min.js"></script>
   <script src="vendor/codemirror/comment.min.js"></script>
   <script src="vendor/codemirror/vim.min.js"></script>
+  <script src="nvim-workspace.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
